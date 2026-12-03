@@ -111,7 +111,7 @@ async function init() {
       : `Connection error · ${esc(s.db)}`);
     if (s.error) el.title = s.error;
   });
-  // number each query by its id (query6 -> "6."), not by its position in the list
+
   $("#qlist").innerHTML = QUERIES.map(q =>
     `<button class="qbtn" data-id="${q.id}"><b>${q.id.replace("query", "")}. ${esc(q.title)}</b></button>`).join("");
   $("#qlist").onclick = e => { const b = e.target.closest(".qbtn"); if (b) select(b.dataset.id); };
@@ -147,7 +147,7 @@ function select(id) {
 
 async function run() {
   const btn = $("button.run"); btn.disabled = true; btn.textContent = "Running…";
-  // queries without an input (like query6) send no parameters
+
   const params = {};
   if (current.input) {
     const { name } = current.input;
@@ -183,7 +183,7 @@ function renderPane() {
        : current.view === "breakdown" ? renderBreakdown(rows) : renderTable(rows);
 }
 
-// query6: one row per verified user, with the percentage of each tweet type
+
 const TYPES = [
   { key: "simple_tweets", label: "Simple" },
   { key: "reply", label: "Reply" },
