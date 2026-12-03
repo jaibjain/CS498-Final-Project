@@ -32,5 +32,12 @@ def query2():
     except Exception as e:
         return jsonify(error=str(e)), 500
 
+@app.get("/query6")
+def query6():
+    try:
+        return to_json(backend.query6())
+    except Exception as e:
+        return jsonify(error=str(e)), 500
+
 if __name__ == "__main__":
     app.run(port=5050, debug=True)

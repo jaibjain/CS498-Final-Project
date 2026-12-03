@@ -56,6 +56,12 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--lin
 th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--code-bg); }
 td.num { font-variant-numeric: tabular-nums; text-align: right; }
 .tablewrap { overflow-x: auto; }
+
+.tablewrap.scroll { max-height: 640px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; }
+.tablewrap.scroll table { border: 0; }
+.tablewrap.scroll th { position: sticky; top: 0; z-index: 1; }
+.breakdown td { vertical-align: middle; }
+.breakdown .handle { color: var(--muted); font-size: 12.5px; }
 /* thread view */
 .tweet { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; }
 .tweet.self { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
@@ -105,8 +111,9 @@ async function init() {
       : `Connection error · ${esc(s.db)}`);
     if (s.error) el.title = s.error;
   });
-  $("#qlist").innerHTML = QUERIES.map((q, i) =>
-    `<button class="qbtn" data-id="${q.id}"><b>${i + 1}. ${esc(q.title)}</b></button>`).join("");
+  // number each query by its id (query6 -> "6."), not by its position in the list
+  $("#qlist").innerHTML = QUERIES.map(q =>
+    `<button class="qbtn" data-id="${q.id}"><b>${q.id.replace("query", "")}. ${esc(q.title)}</b></button>`).join("");
   $("#qlist").onclick = e => { const b = e.target.closest(".qbtn"); if (b) select(b.dataset.id); };
   select(QUERIES[0].id);
 }
@@ -117,6 +124,7 @@ const QUERIES = [
     input: { name: "screen_name", label: "Screen name", type: "text", value: "blcklcfr", prefix: "@" } },
   { id: "query2", title: "Countries with the most tweets", view: "ranking",
     input: { name: "limit", label: "Top N", type: "number", value: 1 } },
+  { id: "query6", title: "Tweet types of verified users", view: "breakdown" },
 ];
 
 function select(id) {
@@ -126,10 +134,10 @@ function select(id) {
   $("#main").innerHTML = `
     <div class="qhead"><h2>${esc(current.title)}</h2></div>
     <form id="qform">
-      <label>${esc(p.label)}
+      ${p ? `<label>${esc(p.label)}
         <div class="field">${p.prefix ? `<span>${esc(p.prefix)}</span>` : ""}
           <input name="${p.name}" type="${p.type}" value="${esc(p.value)}" ${p.type === "number" ? 'min="1"' : ""} required>
-        </div></label>
+        </div></label>` : ""}
       <button class="run" type="submit">Run query</button>
     </form>
     <div id="out"></div>`;
@@ -139,12 +147,16 @@ function select(id) {
 
 async function run() {
   const btn = $("button.run"); btn.disabled = true; btn.textContent = "Running…";
-  const { name } = current.input;
-  const value = $(`[name=${name}]`).value.trim().replace(/^@/, "");
+  // queries without an input (like query6) send no parameters
+  const params = {};
+  if (current.input) {
+    const { name } = current.input;
+    params[name] = $(`[name=${name}]`).value.trim().replace(/^@/, "");
+  }
   try {
-    const r = await fetch(`/${current.id}?${new URLSearchParams({ [name]: value })}`);
+    const r = await fetch(`/${current.id}?${new URLSearchParams(params)}`);
     const data = await r.json();
-    lastRun = r.ok ? { results: data, count: data.length, params: { [name]: value } }
+    lastRun = r.ok ? { results: data, count: data.length, params }
                    : { failed: true, error: data.error };
   } catch (err) { lastRun = { failed: true, error: String(err) }; }
   btn.disabled = false; btn.textContent = "Run query";
@@ -162,12 +174,35 @@ function renderOut() {
 }
 
 function renderPane() {
-  if (!lastRun) return `<div class="empty">Set the parameters and press <b>Run query</b>.</div>`;
+  if (!lastRun) return `<div class="empty">${current.input ? "Set the parameters and press" : "Press"} <b>Run query</b>.</div>`;
   if (lastRun.failed) return `<div class="err">${esc(lastRun.error || "Query failed")}</div>`;
   const rows = lastRun.results;
   if (!rows.length) return `<div class="empty">No documents matched.</div>`;
   return current.view === "thread" ? renderThread(rows, lastRun.params.screen_name)
-       : current.view === "ranking" ? renderRanking(rows) : renderTable(rows);
+       : current.view === "ranking" ? renderRanking(rows)
+       : current.view === "breakdown" ? renderBreakdown(rows) : renderTable(rows);
+}
+
+// query6: one row per verified user, with the percentage of each tweet type
+const TYPES = [
+  { key: "simple_tweets", label: "Simple" },
+  { key: "reply", label: "Reply" },
+  { key: "retweet", label: "Retweet" },
+  { key: "quoted_tweet", label: "Quote" },
+];
+function renderBreakdown(rows) {
+  const sorted = [...rows].sort((a, b) => b.total - a.total);
+  const pct = v => `${(Number(v) || 0).toFixed(1)}%`;
+  return `
+    <div class="tablewrap scroll"><table class="breakdown">
+      <thead><tr><th>User</th><th class="num">Tweets</th>
+        ${TYPES.map(t => `<th class="num">${t.label}</th>`).join("")}</tr></thead>
+      <tbody>${sorted.map(r => `<tr>
+        <td><b>${esc(r.name)}</b><br><span class="handle">@${esc(r.screen_name)}</span></td>
+        <td class="num">${Number(r.total).toLocaleString()}</td>
+        ${TYPES.map(t => `<td class="num">${pct(r[t.key])}</td>`).join("")}
+      </tr>`).join("")}</tbody>
+    </table></div>`;
 }
 
 function renderTable(rows) {
