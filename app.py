@@ -46,6 +46,13 @@ def query4():
     except Exception as e:
         return jsonify(error=str(e)), 500
 
+@app.get("/query5")
+def query5():
+    try:
+        return to_json(backend.query5())
+    except Exception as e:
+        return jsonify(error=str(e)), 500
+
 @app.get("/query6")
 def query6():
     try:

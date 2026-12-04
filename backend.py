@@ -46,6 +46,10 @@ def query4(limit=100):
     pipeline[-2]["$limit"] = int(limit)
     return list(collection.aggregate(pipeline))
 
+def query5():
+    pipeline = load_pipeline("query5.py")
+    return list(collection.aggregate(pipeline))
+
 def query6():
     pipeline = load_pipeline("query6.py")
     return list(collection.aggregate(pipeline))

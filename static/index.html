@@ -463,6 +463,11 @@
           input: { name: "limit", label: "Top N", type: "number", value: 100 },
         },
         {
+          id: "query5",
+          title: "Trio that replied to each other",
+          view: "trio",
+        },
+        {
           id: "query6",
           title: "Tweet types of verified users",
           view: "breakdown",
@@ -555,6 +560,8 @@
           ? renderRanking(rows)
           : current.view === "breakdown"
           ? renderBreakdown(rows)
+          : current.view == "trio"
+          ? renderTrio(rows)
           : renderTable(rows);
       }
 
@@ -586,6 +593,27 @@
         .join("")}</tbody>
     </table></div>`;
       }
+
+      function renderTrio(rows) {
+  return `
+    <div class="tablewrap scroll">
+      <table class="breakdown">
+        <thead><tr>
+          <th>Trio</th><th>User A</th><th>User B</th><th>User C</th>
+        </tr></thead>
+        <tbody>${rows.map((r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            ${["A", "B", "C"].map(u => `
+              <td><b>${esc(r[u].name)}</b><br>
+              <span class="handle">@${esc(r[u].screen_name)}</span></td>
+            `).join("")}
+          </tr>
+        `).join("")}</tbody>
+      </table>
+    </div>`;
+}
+   
 
       function renderTable(rows) {
         const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))];
