@@ -1,247 +1,691 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CS 498 Final Project</title>
-<style>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CS 498 Final Project</title>
+    <style>
+      /* Light beige theme */
+      :root {
+        color-scheme: light;
+        --bg: #faf6ee;
+        --panel: #fffdf9;
+        --ink: #2e2820;
+        --muted: #7d705f;
+        --line: #ece3d4;
+        --accent: #9a5b34;
+        --accent-soft: #f4ebdd;
+        --good: #4f7a3a;
+        --warn: #a8741a;
+        --bad: #b3402e;
+        --code-bg: #f6f0e5;
+        --bar: #e6d5bf;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter,
+          sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 24px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+      }
+      header h1 {
+        font-size: 17px;
+        margin: 0;
+        font-weight: 650;
+      }
+      header h1 span {
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .pill {
+        font-size: 12.5px;
+        padding: 4px 10px;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--muted);
+      }
+      .pill i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+      .pill.live i {
+        background: var(--good);
+      }
+      .pill.demo i {
+        background: var(--warn);
+      }
+      .pill.error i {
+        background: var(--bad);
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        min-height: calc(100vh - 57px);
+      }
+      nav {
+        border-right: 1px solid var(--line);
+        padding: 16px 12px;
+      }
+      nav h2 {
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin: 4px 10px 10px;
+      }
+      .qbtn {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        background: none;
+        color: inherit;
+        padding: 10px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        font: inherit;
+        margin-bottom: 4px;
+      }
+      .qbtn:hover {
+        background: var(--accent-soft);
+      }
+      .qbtn.active {
+        background: var(--accent-soft);
+        box-shadow: inset 3px 0 0 var(--accent);
+      }
+      .qbtn b {
+        display: block;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      main {
+        padding: 24px 32px;
+        max-width: 1000px;
+        width: 100%;
+      }
+      .qhead h2 {
+        margin: 0 0 16px;
+        font-size: 22px;
+      }
+      form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 12px;
+        padding: 16px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 12.5px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .field {
+        display: flex;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--bg);
+      }
+      .field span {
+        padding-left: 10px;
+        color: var(--muted);
+      }
+      input {
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        padding: 8px 10px;
+        width: 200px;
+        outline: none;
+      }
+      input[type="number"] {
+        width: 90px;
+      }
+      .field:focus-within {
+        border-color: var(--accent);
+      }
+      button.run {
+        background: var(--accent);
+        color: #fff;
+        border: 0;
+        border-radius: 7px;
+        padding: 9px 18px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.run:disabled {
+        opacity: 0.6;
+        cursor: progress;
+      }
+      .meta {
+        margin: 18px 0 8px;
+        color: var(--muted);
+        font-size: 13.5px;
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .meta b {
+        color: var(--ink);
+      }
+      .empty {
+        color: var(--muted);
+        padding: 40px 0;
+        text-align: center;
+      }
+      .err {
+        color: var(--bad);
+        background: color-mix(in srgb, var(--bad) 10%, transparent);
+        padding: 12px 14px;
+        border-radius: 8px;
+        font-family: ui-monospace, Menlo, monospace;
+        font-size: 13px;
+        white-space: pre-wrap;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+        background: var(--code-bg);
+      }
+      td.num {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+      .tablewrap {
+        overflow-x: auto;
+      }
 
-/* Light beige theme */
-:root {
-  color-scheme: light;
-  --bg: #faf6ee; --panel: #fffdf9; --ink: #2e2820; --muted: #7d705f; --line: #ece3d4;
-  --accent: #9a5b34; --accent-soft: #f4ebdd; --good: #4f7a3a; --warn: #a8741a; --bad: #b3402e;
-  --code-bg: #f6f0e5; --bar: #e6d5bf;
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink);
-  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
-header h1 { font-size: 17px; margin: 0; font-weight: 650; }
-header h1 span { color: var(--muted); font-weight: 400; }
-.pill { font-size: 12.5px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line);
-  display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
-.pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-.pill.live i { background: var(--good); } .pill.demo i { background: var(--warn); } .pill.error i { background: var(--bad); }
-.layout { display: grid; grid-template-columns: 280px 1fr; min-height: calc(100vh - 57px); }
-nav { border-right: 1px solid var(--line); padding: 16px 12px; }
-nav h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 4px 10px 10px; }
-.qbtn { display: block; width: 100%; text-align: left; border: 0; background: none; color: inherit;
-  padding: 10px 12px; border-radius: 8px; cursor: pointer; font: inherit; margin-bottom: 4px; }
-.qbtn:hover { background: var(--accent-soft); }
-.qbtn.active { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
-.qbtn b { display: block; font-weight: 600; font-size: 14px; }
-main { padding: 24px 32px; max-width: 1000px; width: 100%; }
-.qhead h2 { margin: 0 0 16px; font-size: 22px; }
-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 16px;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
-label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 500; }
-.field { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); }
-.field span { padding-left: 10px; color: var(--muted); }
-input { border: 0; background: transparent; color: var(--ink); font: inherit; padding: 8px 10px; width: 200px; outline: none; }
-input[type=number] { width: 90px; }
-.field:focus-within { border-color: var(--accent); }
-button.run { background: var(--accent); color: #fff; border: 0; border-radius: 7px; padding: 9px 18px;
-  font: inherit; font-weight: 600; cursor: pointer; }
-button.run:disabled { opacity: .6; cursor: progress; }
-.meta { margin: 18px 0 8px; color: var(--muted); font-size: 13.5px; display: flex; gap: 16px; flex-wrap: wrap; }
-.meta b { color: var(--ink); }
-.empty { color: var(--muted); padding: 40px 0; text-align: center; }
-.err { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); padding: 12px 14px;
-  border-radius: 8px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; white-space: pre-wrap; }
-table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--panel);
-  border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--code-bg); }
-td.num { font-variant-numeric: tabular-nums; text-align: right; }
-.tablewrap { overflow-x: auto; }
+      .tablewrap.scroll {
+        max-height: 640px;
+        overflow-y: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      .tablewrap.scroll table {
+        border: 0;
+      }
+      .tablewrap.scroll th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+      .breakdown td {
+        vertical-align: middle;
+      }
+      .breakdown .handle {
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+      /* thread view */
+      .tweet {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin-bottom: 8px;
+      }
+      .tweet.self {
+        border-color: var(--accent);
+        box-shadow: inset 3px 0 0 var(--accent);
+      }
+      .tweet .who {
+        font-size: 13.5px;
+      }
+      .tweet .who b {
+        font-weight: 600;
+      }
+      .tweet .who span {
+        color: var(--muted);
+      }
+      .tweet .when {
+        float: right;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .tweet .txt {
+        margin-top: 3px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .tweet .rt {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 4px;
+        font-family: ui-monospace, Menlo, monospace;
+      }
+      .children {
+        margin-left: 22px;
+        padding-left: 14px;
+        border-left: 2px solid var(--line);
+      }
+      /* ranking view */
+      .hero {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 22px 24px;
+        margin-bottom: 16px;
+      }
+      .hero small {
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-size: 11.5px;
+      }
+      .hero .big {
+        font-size: 32px;
+        font-weight: 700;
+        margin: 4px 0 0;
+      }
+      .hero .sub {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .bars {
+        display: grid;
+        grid-template-columns: minmax(90px, 180px) 1fr;
+        gap: 6px 12px;
+        align-items: center;
+      }
+      .bars .lbl {
+        font-size: 13.5px;
+        text-align: right;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .bars .track {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .bars .bar {
+        height: 20px;
+        background: var(--bar);
+        border-radius: 0 4px 4px 0;
+        min-width: 2px;
+      }
+      .bars .bar.top {
+        background: var(--accent);
+      }
+      .bars .val {
+        font-size: 12.5px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      @media (max-width: 760px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        nav {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        main {
+          padding: 18px 16px;
+        }
+        header {
+          padding: 12px 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>CS 498 Final Project</h1>
+      <span id="status" class="pill"><i></i>Connecting…</span>
+    </header>
+    <div class="layout">
+      <nav>
+        <h2>Queries</h2>
+        <div id="qlist"></div>
+      </nav>
+      <main id="main"><div class="empty">Loading queries…</div></main>
+    </div>
 
-.tablewrap.scroll { max-height: 640px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; }
-.tablewrap.scroll table { border: 0; }
-.tablewrap.scroll th { position: sticky; top: 0; z-index: 1; }
-.breakdown td { vertical-align: middle; }
-.breakdown .handle { color: var(--muted); font-size: 12.5px; }
-/* thread view */
-.tweet { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; }
-.tweet.self { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
-.tweet .who { font-size: 13.5px; } .tweet .who b { font-weight: 600; } .tweet .who span { color: var(--muted); }
-.tweet .when { float: right; color: var(--muted); font-size: 12px; }
-.tweet .txt { margin-top: 3px; white-space: pre-wrap; word-break: break-word; }
-.tweet .rt { font-size: 12px; color: var(--muted); margin-top: 4px; font-family: ui-monospace, Menlo, monospace; }
-.children { margin-left: 22px; padding-left: 14px; border-left: 2px solid var(--line); }
-/* ranking view */
-.hero { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-bottom: 16px; }
-.hero small { color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: 11.5px; }
-.hero .big { font-size: 32px; font-weight: 700; margin: 4px 0 0; }
-.hero .sub { color: var(--muted); font-variant-numeric: tabular-nums; }
-.bars { display: grid; grid-template-columns: minmax(90px, 180px) 1fr; gap: 6px 12px; align-items: center; }
-.bars .lbl { font-size: 13.5px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bars .track { display: flex; align-items: center; gap: 8px; }
-.bars .bar { height: 20px; background: var(--bar); border-radius: 0 4px 4px 0; min-width: 2px; }
-.bars .bar.top { background: var(--accent); }
-.bars .val { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-@media (max-width: 760px) {
-  .layout { grid-template-columns: 1fr; } nav { border-right: 0; border-bottom: 1px solid var(--line); }
-  main { padding: 18px 16px; } header { padding: 12px 16px; }
-}
-</style>
-</head>
-<body>
-<header>
-  <h1>CS 498 Final Project</h1>
-  <span id="status" class="pill"><i></i>Connecting…</span>
-</header>
-<div class="layout">
-  <nav><h2>Queries</h2><div id="qlist"></div></nav>
-  <main id="main"><div class="empty">Loading queries…</div></main>
-</div>
+    <script>
+      const $ = (s, el = document) => el.querySelector(s);
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            }[c])
+        );
+      let current = null,
+        lastRun = null;
 
-<script>
-const $ = (s, el = document) => el.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let current = null, lastRun = null;
+      async function init() {
+        fetch("/status")
+          .then((r) => r.json())
+          .then((s) => {
+            const el = $("#status");
+            el.className = "pill " + s.mode;
+            el.innerHTML =
+              "<i></i>" +
+              (s.mode === "live"
+                ? `Live · ${esc(s.db)}.${esc(s.collection)} · ${Number(
+                    s.documents
+                  ).toLocaleString()} docs`
+                : `Connection error · ${esc(s.db)}`);
+            if (s.error) el.title = s.error;
+          });
 
-async function init() {
-  fetch("/status").then(r => r.json()).then(s => {
-    const el = $("#status");
-    el.className = "pill " + s.mode;
-    el.innerHTML = "<i></i>" + (s.mode === "live"
-      ? `Live · ${esc(s.db)}.${esc(s.collection)} · ${Number(s.documents).toLocaleString()} docs`
-      : `Connection error · ${esc(s.db)}`);
-    if (s.error) el.title = s.error;
-  });
+        $("#qlist").innerHTML = QUERIES.map(
+          (q) =>
+            `<button class="qbtn" data-id="${q.id}"><b>${q.id.replace(
+              "query",
+              ""
+            )}. ${esc(q.title)}</b></button>`
+        ).join("");
+        $("#qlist").onclick = (e) => {
+          const b = e.target.closest(".qbtn");
+          if (b) select(b.dataset.id);
+        };
+        select(QUERIES[0].id);
+      }
 
-  $("#qlist").innerHTML = QUERIES.map(q =>
-    `<button class="qbtn" data-id="${q.id}"><b>${q.id.replace("query", "")}. ${esc(q.title)}</b></button>`).join("");
-  $("#qlist").onclick = e => { const b = e.target.closest(".qbtn"); if (b) select(b.dataset.id); };
-  select(QUERIES[0].id);
-}
+      // list of queries that can be run
+      const QUERIES = [
+        {
+          id: "query1",
+          title: "Reply thread for a user",
+          view: "thread",
+          input: {
+            name: "screen_name",
+            label: "Screen name",
+            type: "text",
+            value: "blcklcfr",
+            prefix: "@",
+          },
+        },
+        {
+          id: "query2",
+          title: "Countries with the most tweets",
+          view: "ranking",
+          input: { name: "limit", label: "Top N", type: "number", value: 1 },
+        },
+        {
+          id: "query3",
+          title: "User with the most tweets",
+          input: { name: "limit", label: "Top N", type: "number", value: 1 },
+        },
+        {
+          id: "query4",
+          title: "Top trending hashtags",
+          input: { name: "limit", label: "Top N", type: "number", value: 100 },
+        },
+        {
+          id: "query6",
+          title: "Tweet types of verified users",
+          view: "breakdown",
+        },
+      ];
 
-// list of queries that can be run
-const QUERIES = [
-  { id: "query1", title: "Reply thread for a user", view: "thread",
-    input: { name: "screen_name", label: "Screen name", type: "text", value: "blcklcfr", prefix: "@" } },
-  { id: "query2", title: "Countries with the most tweets", view: "ranking",
-    input: { name: "limit", label: "Top N", type: "number", value: 1 } },
-  { id: "query6", title: "Tweet types of verified users", view: "breakdown" },
-];
-
-function select(id) {
-  current = QUERIES.find(q => q.id === id); lastRun = null;
-  document.querySelectorAll(".qbtn").forEach(b => b.classList.toggle("active", b.dataset.id === id));
-  const p = current.input;
-  $("#main").innerHTML = `
+      function select(id) {
+        current = QUERIES.find((q) => q.id === id);
+        lastRun = null;
+        document
+          .querySelectorAll(".qbtn")
+          .forEach((b) => b.classList.toggle("active", b.dataset.id === id));
+        const p = current.input;
+        $("#main").innerHTML = `
     <div class="qhead"><h2>${esc(current.title)}</h2></div>
     <form id="qform">
-      ${p ? `<label>${esc(p.label)}
+      ${
+        p
+          ? `<label>${esc(p.label)}
         <div class="field">${p.prefix ? `<span>${esc(p.prefix)}</span>` : ""}
-          <input name="${p.name}" type="${p.type}" value="${esc(p.value)}" ${p.type === "number" ? 'min="1"' : ""} required>
-        </div></label>` : ""}
+          <input name="${p.name}" type="${p.type}" value="${esc(p.value)}" ${
+              p.type === "number" ? 'min="1"' : ""
+            } required>
+        </div></label>`
+          : ""
+      }
       <button class="run" type="submit">Run query</button>
     </form>
     <div id="out"></div>`;
-  $("#qform").onsubmit = e => { e.preventDefault(); run(); };
-  renderOut();
-}
+        $("#qform").onsubmit = (e) => {
+          e.preventDefault();
+          run();
+        };
+        renderOut();
+      }
 
-async function run() {
-  const btn = $("button.run"); btn.disabled = true; btn.textContent = "Running…";
+      async function run() {
+        const btn = $("button.run");
+        btn.disabled = true;
+        btn.textContent = "Running…";
 
-  const params = {};
-  if (current.input) {
-    const { name } = current.input;
-    params[name] = $(`[name=${name}]`).value.trim().replace(/^@/, "");
-  }
-  try {
-    const r = await fetch(`/${current.id}?${new URLSearchParams(params)}`);
-    const data = await r.json();
-    lastRun = r.ok ? { results: data, count: data.length, params }
-                   : { failed: true, error: data.error };
-  } catch (err) { lastRun = { failed: true, error: String(err) }; }
-  btn.disabled = false; btn.textContent = "Run query";
-  renderOut();
-}
+        const params = {};
+        if (current.input) {
+          const { name } = current.input;
+          params[name] = $(`[name=${name}]`).value.trim().replace(/^@/, "");
+        }
+        try {
+          const r = await fetch(
+            `/${current.id}?${new URLSearchParams(params)}`
+          );
+          const data = await r.json();
+          lastRun = r.ok
+            ? { results: data, count: data.length, params }
+            : { failed: true, error: data.error };
+        } catch (err) {
+          lastRun = { failed: true, error: String(err) };
+        }
+        btn.disabled = false;
+        btn.textContent = "Run query";
+        renderOut();
+      }
 
-function renderOut() {
-  const out = $("#out");
-  let meta = "";
-  if (lastRun && !lastRun.failed)
-    meta = `<div class="meta"><span><b>${lastRun.count}</b> document${lastRun.count === 1 ? "" : "s"}</span></div>`;
-  else meta = `<div class="meta"></div>`;
-  out.innerHTML = meta + `<div id="pane"></div>`;
-  $("#pane").innerHTML = renderPane();
-}
+      function renderOut() {
+        const out = $("#out");
+        let meta = "";
+        if (lastRun && !lastRun.failed)
+          meta = `<div class="meta"><span><b>${lastRun.count}</b> document${
+            lastRun.count === 1 ? "" : "s"
+          }</span></div>`;
+        else meta = `<div class="meta"></div>`;
+        out.innerHTML = meta + `<div id="pane"></div>`;
+        $("#pane").innerHTML = renderPane();
+      }
 
-function renderPane() {
-  if (!lastRun) return `<div class="empty">${current.input ? "Set the parameters and press" : "Press"} <b>Run query</b>.</div>`;
-  if (lastRun.failed) return `<div class="err">${esc(lastRun.error || "Query failed")}</div>`;
-  const rows = lastRun.results;
-  if (!rows.length) return `<div class="empty">No documents matched.</div>`;
-  return current.view === "thread" ? renderThread(rows, lastRun.params.screen_name)
-       : current.view === "ranking" ? renderRanking(rows)
-       : current.view === "breakdown" ? renderBreakdown(rows) : renderTable(rows);
-}
+      function renderPane() {
+        if (!lastRun)
+          return `<div class="empty">${
+            current.input ? "Set the parameters and press" : "Press"
+          } <b>Run query</b>.</div>`;
+        if (lastRun.failed)
+          return `<div class="err">${esc(
+            lastRun.error || "Query failed"
+          )}</div>`;
+        const rows = lastRun.results;
+        if (!rows.length)
+          return `<div class="empty">No documents matched.</div>`;
+        return current.view === "thread"
+          ? renderThread(rows, lastRun.params.screen_name)
+          : current.view === "ranking"
+          ? renderRanking(rows)
+          : current.view === "breakdown"
+          ? renderBreakdown(rows)
+          : renderTable(rows);
+      }
 
-
-const TYPES = [
-  { key: "simple_tweets", label: "Simple" },
-  { key: "reply", label: "Reply" },
-  { key: "retweet", label: "Retweet" },
-  { key: "quoted_tweet", label: "Quote" },
-];
-function renderBreakdown(rows) {
-  const sorted = [...rows].sort((a, b) => b.total - a.total);
-  const pct = v => `${(Number(v) || 0).toFixed(1)}%`;
-  return `
+      const TYPES = [
+        { key: "simple_tweets", label: "Simple" },
+        { key: "reply", label: "Reply" },
+        { key: "retweet", label: "Retweet" },
+        { key: "quoted_tweet", label: "Quote" },
+      ];
+      function renderBreakdown(rows) {
+        const sorted = [...rows].sort((a, b) => b.total - a.total);
+        const pct = (v) => `${(Number(v) || 0).toFixed(1)}%`;
+        return `
     <div class="tablewrap scroll"><table class="breakdown">
       <thead><tr><th>User</th><th class="num">Tweets</th>
-        ${TYPES.map(t => `<th class="num">${t.label}</th>`).join("")}</tr></thead>
-      <tbody>${sorted.map(r => `<tr>
-        <td><b>${esc(r.name)}</b><br><span class="handle">@${esc(r.screen_name)}</span></td>
+        ${TYPES.map((t) => `<th class="num">${t.label}</th>`).join(
+          ""
+        )}</tr></thead>
+      <tbody>${sorted
+        .map(
+          (r) => `<tr>
+        <td><b>${esc(r.name)}</b><br><span class="handle">@${esc(
+            r.screen_name
+          )}</span></td>
         <td class="num">${Number(r.total).toLocaleString()}</td>
-        ${TYPES.map(t => `<td class="num">${pct(r[t.key])}</td>`).join("")}
-      </tr>`).join("")}</tbody>
+        ${TYPES.map((t) => `<td class="num">${pct(r[t.key])}</td>`).join("")}
+      </tr>`
+        )
+        .join("")}</tbody>
     </table></div>`;
-}
+      }
 
-function renderTable(rows) {
-  const cols = [...new Set(rows.flatMap(r => Object.keys(r)))];
-  return `<div class="tablewrap"><table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${
-    rows.map(r => `<tr>${cols.map(c => { const v = r[c];
-      return typeof v === "number" ? `<td class="num">${v.toLocaleString()}</td>`
-        : `<td>${esc(typeof v === "object" && v !== null ? JSON.stringify(v) : v)}</td>`; }).join("")}</tr>`).join("")
-  }</tbody></table></div>`;
-}
+      function renderTable(rows) {
+        const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))];
+        return `<div class="tablewrap"><table><thead><tr>${cols
+          .map((c) => `<th>${esc(c)}</th>`)
+          .join("")}</tr></thead><tbody>${rows
+          .map(
+            (r) =>
+              `<tr>${cols
+                .map((c) => {
+                  const v = r[c];
+                  return typeof v === "number"
+                    ? `<td class="num">${v.toLocaleString()}</td>`
+                    : `<td>${esc(
+                        typeof v === "object" && v !== null
+                          ? JSON.stringify(v)
+                          : v
+                      )}</td>`;
+                })
+                .join("")}</tr>`
+          )
+          .join("")}</tbody></table></div>`;
+      }
 
-function renderThread(rows, user) {
-  const byId = new Map(rows.map(r => [r.id, { ...r, kids: [] }]));
-  const roots = [];
-  byId.forEach(n => (byId.has(n.in_reply_to_id) ? byId.get(n.in_reply_to_id).kids : roots).push(n));
-  const node = n => `
-    <div class="tweet ${n.screen_name?.toLowerCase() === String(user).toLowerCase() ? "self" : ""}">
+      function renderThread(rows, user) {
+        const byId = new Map(rows.map((r) => [r.id, { ...r, kids: [] }]));
+        const roots = [];
+        byId.forEach((n) =>
+          (byId.has(n.in_reply_to_id)
+            ? byId.get(n.in_reply_to_id).kids
+            : roots
+          ).push(n)
+        );
+        const node = (n) => `
+    <div class="tweet ${
+      n.screen_name?.toLowerCase() === String(user).toLowerCase() ? "self" : ""
+    }">
       <span class="when">${esc(fmtTime(n.time))}</span>
-      <div class="who"><b>${esc(n.name)}</b> <span>@${esc(n.screen_name)}</span></div>
+      <div class="who"><b>${esc(n.name)}</b> <span>@${esc(
+          n.screen_name
+        )}</span></div>
       <div class="txt">${esc(n.tweet)}</div>
-      ${byId.has(n.in_reply_to_id) ? "" : `<div class="rt">↳ reply to @${esc(user)}'s tweet ${esc(n.in_reply_to_id)}</div>`}
-    </div>${n.kids.length ? `<div class="children">${n.kids.map(node).join("")}</div>` : ""}`;
-  return roots.map(node).join("");
-}
-function fmtTime(t) { const d = new Date(t); return isNaN(d) ? t : d.toLocaleString(undefined,
-  { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }); }
+      ${
+        byId.has(n.in_reply_to_id)
+          ? ""
+          : `<div class="rt">↳ reply to @${esc(user)}'s tweet ${esc(
+              n.in_reply_to_id
+            )}</div>`
+      }
+    </div>${
+      n.kids.length
+        ? `<div class="children">${n.kids.map(node).join("")}</div>`
+        : ""
+    }`;
+        return roots.map(node).join("");
+      }
+      function fmtTime(t) {
+        const d = new Date(t);
+        return isNaN(d)
+          ? t
+          : d.toLocaleString(undefined, {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+              hour: "numeric",
+              minute: "2-digit",
+            });
+      }
 
-function renderRanking(rows) {
-  const max = Math.max(...rows.map(r => r.tweet_count)), top = rows[0];
-  const total = rows.reduce((s, r) => s + r.tweet_count, 0);
-  return `<div class="hero"><small>Top country</small><div class="big">${esc(top._id)}</div>
-      <div class="sub">${top.tweet_count.toLocaleString()} tweets${rows.length > 1 ? ` · ${Math.round(top.tweet_count / total * 100)}% of the top ${rows.length}` : ""}</div></div>
-    ${rows.length > 1 ? `<div class="bars">${rows.map((r, i) => `
+      function renderRanking(rows) {
+        const max = Math.max(...rows.map((r) => r.tweet_count)),
+          top = rows[0];
+        const total = rows.reduce((s, r) => s + r.tweet_count, 0);
+        return `<div class="hero"><small>Top country</small><div class="big">${esc(
+          top._id
+        )}</div>
+      <div class="sub">${top.tweet_count.toLocaleString()} tweets${
+          rows.length > 1
+            ? ` · ${Math.round((top.tweet_count / total) * 100)}% of the top ${
+                rows.length
+              }`
+            : ""
+        }</div></div>
+    ${
+      rows.length > 1
+        ? `<div class="bars">${rows
+            .map(
+              (r, i) => `
       <div class="lbl" title="${esc(r._id)}">${esc(r._id)}</div>
-      <div class="track"><div class="bar ${i === 0 ? "top" : ""}" style="width:${r.tweet_count / max * 85}%"></div>
-        <span class="val">${r.tweet_count.toLocaleString()}</span></div>`).join("")}</div>` : ""}`;
-}
+      <div class="track"><div class="bar ${
+        i === 0 ? "top" : ""
+      }" style="width:${(r.tweet_count / max) * 85}%"></div>
+        <span class="val">${r.tweet_count.toLocaleString()}</span></div>`
+            )
+            .join("")}</div>`
+        : ""
+    }`;
+      }
 
-init();
-</script>
-</body>
+      init();
+    </script>
+  </body>
 </html>

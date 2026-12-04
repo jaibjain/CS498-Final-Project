@@ -32,6 +32,20 @@ def query2():
     except Exception as e:
         return jsonify(error=str(e)), 500
 
+@app.get("/query3")
+def query3():
+    try:
+        return to_json(backend.query3(request.args.get("limit", 1, type=int)))
+    except Exception as e:
+        return jsonify(error=str(e)), 500
+
+@app.get("/query4")
+def query4():
+    try:
+        return to_json(backend.query4(request.args.get("limit", 100, type=int)))
+    except Exception as e:
+        return jsonify(error=str(e)), 500
+
 @app.get("/query6")
 def query6():
     try:
