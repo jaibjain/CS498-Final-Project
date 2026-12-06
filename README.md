@@ -40,7 +40,7 @@ python3 convert.py
 ```
 python3 app.py
 ```
-2. Open a web browser and navigate to http://127.0.0.1:5000/.
+2. Open a web browser and navigate to http://127.0.0.1:5050/.
 
 ## Running Queries
 All six implemented queries through the frontend. Select the desired query and execute the query to view the results.
