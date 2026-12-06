@@ -30,3 +30,15 @@ MONGO_COLLECTION = tweets
 ```
 
 Replace the placeholders in with your database credentials and cluster address.
+
+## Data Cleaning and Loading
+1. Download all of the json files from https://www.kaggle.com/datasets/patrickjoan/twitter-data-from-2018-eurovision-final and add to the root directory of your repository.
+2. Run the preprocessing script convert.py from the root directory.
+3. Open MongoDB and connect to your cluster.
+4. Navigate to the tweets collection within the eurovision database.
+5. Select **Add Data**, then select **Import JSON or CSV file**.
+6. Select a converted JSON file.
+7. Select **Import**.
+8. Repeat steps 5-7 for all of the remaining JSON files.
+
+
