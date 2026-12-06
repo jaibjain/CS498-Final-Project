@@ -35,6 +35,17 @@ python3 convert.py
 3. Open MongoDB Compass and connect to your cluster.
 4. Import all converted JSON files into the tweets collection using **Add Data** &rarr; **Import JSON or CSV files**.
 
+## Indexes
+1. On MongoDB Compass, select the `tweets` collection and click the **Indexes** tab
+2. Select **Create Index**, and create individual indexes for the following fields with `1 (asc)` as the index type:
+    - `user.id`
+    - `in_reply_to_status_id`
+    - `user.screen_name`
+    - `retweeted_status.place.country`
+    - `in_reply_to_status_id_str`
+    - `place.country`
+3. Click **Create Index** and wait until all indexes are marked as **Ready**.
+
 ## Starting the Frontend
 1. From the root directory of the repository, run app.py.
 ```
@@ -43,4 +54,4 @@ python3 app.py
 2. Open a web browser and navigate to http://127.0.0.1:5050/.
 
 ## Running Queries
-All six implemented queries through the frontend. Select the desired query and execute the query to view the results.
+All six implemented queries can be executed through the frontend. Select the desired query from the sidebar, provide input parameters if needed, and click run query to display results. 
