@@ -29,11 +29,17 @@ Replace the placeholders in with your database credentials and cluster address.
 ## Data Cleaning and Loading
 1. Download all of the json files from [Twitter Dataset](https://www.kaggle.com/datasets/patrickjoan/twitter-data-from-2018-eurovision-final) and add to the root directory of your repository.
 2. Run the preprocessing script convert.py from the root directory.
+```
+python3 convert.py
+```
 3. Open MongoDB Compass and connect to your cluster.
 4. Import all converted JSON files into the tweets collection using **Add Data** &rarr; **Import JSON or CSV files**.
 
 ## Starting the Frontend
-1. From the root directory of the repository, run app.py
+1. From the root directory of the repository, run app.py.
+```
+python3 app.py
+```
 2. Open a web browser and navigate to http://127.0.0.1:5000/.
 
 ## Running Queries
